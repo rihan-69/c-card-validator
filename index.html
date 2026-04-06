@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C-Powered Card Validator</title>
+    <style>
+        body { font-family: monospace; padding: 50px; text-align: center; background-color: #1e1e1e; color: #fff;}
+        input { padding: 10px; width: 250px; font-size: 16px; margin-bottom: 10px; border-radius: 5px; border: none;}
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; background-color: #4CAF50; color: white; border: none; border-radius: 5px;}
+        #result { margin-top: 20px; font-size: 24px; font-weight: bold; }
+        .valid { color: #4CAF50; }
+        .invalid { color: #f44336; }
+    </style>
+</head>
+<body>
+
+    <h2>C-Powered Card Validator</h2>
+    <input type="text" id="cardNumber" placeholder="Enter card number (no spaces)">
+    <br>
+    <button onclick="checkCard()">Validate</button>
+
+    <div id="result"></div>
+
+    <script>
+        async function checkCard() {
+            const cardInput = document.getElementById('cardNumber').value;
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = "Processing...";
+            resultDiv.className = '';
+
+            try {
+                const response = await fetch('http://localhost:3000/validate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ cardNumber: cardInput })
+                });
+
+                const data = await response.json();
+
+                if (data.isValid) {
+                    resultDiv.innerHTML = `Valid: ${data.type}`;
+                    resultDiv.className = 'valid';
+                } else {
+                    resultDiv.innerHTML = `INVALID`;
+                    resultDiv.className = 'invalid';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = "Error connecting to server.";
+                resultDiv.className = 'invalid';
+            }
+        }
+    </script>
+</body>
+</html>
